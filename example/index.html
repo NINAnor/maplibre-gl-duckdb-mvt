@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DuckDB vector tiles</title>
+    <style>
+      body { margin: 0; font: 16px system-ui, sans-serif; }
+      #map { position: absolute; inset: 0; }
+      aside { position: absolute; top: 1rem; left: 1rem; background: white; padding: 1rem; }
+      output { display: block; margin-top: .5rem; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <aside>
+      <label>Country <select id="country" disabled>
+        <option value="">All</option><option>France</option><option>Italy</option>
+      </select></label>
+      <output id="status">Loading DuckDB spatial…</output>
+    </aside>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

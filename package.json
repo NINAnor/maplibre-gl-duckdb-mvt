@@ -1,0 +1,31 @@
+{
+  "name": "maplibre-gl-duckdb-mvt",
+  "version": "0.1.0",
+  "description": "Render DuckDB-Wasm tables as vector tiles in MapLibre GL JS.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "demo": "vite --open /example/",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@duckdb/duckdb-wasm": ">=1.33.1-dev57.0 <2",
+    "maplibre-gl": "^5.0.0 || ^6.0.0"
+  },
+  "devDependencies": {
+    "@duckdb/duckdb-wasm": "1.33.1-dev57.0",
+    "maplibre-gl": "^6.22.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8"
+  }
+}
