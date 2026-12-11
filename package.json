@@ -1,7 +1,14 @@
 {
-  "name": "maplibre-gl-duckdb-mvt",
+  "name": "@ninanor/maplibre-gl-duckdb-mvt",
   "version": "0.1.0",
   "description": "Render DuckDB-Wasm tables as vector tiles in MapLibre GL JS.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NINAnor/maplibre-gl-duckdb-mvt.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

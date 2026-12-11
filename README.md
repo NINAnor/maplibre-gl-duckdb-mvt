@@ -2,6 +2,21 @@
 
 A TypeScript `duckdb://` protocol for MapLibre GL JS. Each XYZ request queries a table or view on your DuckDB-Wasm connection. DuckDB's `spatial` extension clips features with `ST_AsMVTGeom` and encodes them with `ST_AsMVT` in the browser worker. No tile server required.
 
+## Install from GitHub Packages
+
+Add this line to the consuming project's `.npmrc` so only `@ninanor` packages use GitHub Packages:
+
+```ini
+@ninanor:registry=https://npm.pkg.github.com
+```
+
+Sign in with your GitHub username and a personal access token (classic) with `read:packages` and access to the package. Then install:
+
+```sh
+npm login --scope=@ninanor --auth-type=legacy --registry=https://npm.pkg.github.com
+npm install @ninanor/maplibre-gl-duckdb-mvt
+```
+
 ## Run the example
 
 ```sh
@@ -25,11 +40,15 @@ To build the same static site locally, run `npm ci` and `npm run build:example`.
 
 Use Node.js 24 and run `npm ci` to install dependencies and Git hooks. `npm run format` applies Oxfmt; `npm run format:check` and `npm run lint` check formatting and lint without modifying files. Before each commit, Husky runs lint-staged to apply Oxlint fixes and format staged files, then runs `npm test` to compile the library and run the tests.
 
+## Publish a version
+
+Publish a GitHub Release from a commit whose `package.json` version matches the tag: for version `0.1.0`, use `v0.1.0`. The [publishing workflow](.github/workflows/publish-package.yml) checks the tag, builds and tests the library, then publishes to GitHub Packages using the repository's `GITHUB_TOKEN`. Each release needs an unpublished package version. Mark a release as a prerelease to use the `next` dist-tag instead of `latest`.
+
 ## Use with an existing map and DuckDB-Wasm connection
 
 ```ts
 import { addProtocol } from 'maplibre-gl';
-import { createDuckDBProtocol, duckdbTiles } from 'maplibre-gl-duckdb-mvt';
+import { createDuckDBProtocol, duckdbTiles } from '@ninanor/maplibre-gl-duckdb-mvt';
 
 await connection.query('INSTALL spatial; LOAD spatial');
 
