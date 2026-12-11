@@ -13,6 +13,14 @@ The [example](example/main.ts) loads three city points. Switching the country up
 
 To overlay your own data, paste a direct HTTP(S) GeoParquet URL and click **Load on map**, or try the prefilled sample. The file host must allow browser downloads (CORS). The example downloads the whole file into browser memory, reads its primary geometry and CRS, and fits the map to the data. Loading another file replaces the imported layer; the country selector only affects the demo cities.
 
+### Deploy the example to GitHub Pages
+
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The [website workflow](.github/workflows/deploy-example.yml) builds and publishes the example on pushes to `main` or when run manually from the Actions tab. The deployment summary links to the live example.
+
+The separate [library workflow](.github/workflows/build-and-test.yml) runs `npm test` on pull requests and pushes to `main`. This compiles the library and runs the protocol tests.
+
+To build the same static site locally, run `npm ci` and `npm run build:example`. The site, including both workers and the DuckDB Wasm module, is written to `example/dist/`.
+
 ## Use with an existing map and DuckDB-Wasm connection
 
 ```ts

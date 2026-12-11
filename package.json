@@ -14,6 +14,7 @@
   "files": ["dist"],
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "build:example": "vite build example --base ./",
     "demo": "vite --open /example/",
     "test": "npm run build && node --test test/*.test.mjs",
     "prepack": "npm run build"
