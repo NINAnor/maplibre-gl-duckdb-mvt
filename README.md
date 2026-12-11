@@ -17,9 +17,13 @@ To overlay your own data, paste a direct HTTP(S) GeoParquet URL and click **Load
 
 Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The [website workflow](.github/workflows/deploy-example.yml) builds and publishes the example on pushes to `main` or when run manually from the Actions tab. The deployment summary links to the live example.
 
-The separate [library workflow](.github/workflows/build-and-test.yml) runs `npm test` on pull requests and pushes to `main`. This compiles the library and runs the protocol tests.
+The separate [library workflow](.github/workflows/build-and-test.yml) checks formatting, lints, builds the library, and runs the protocol tests on pull requests and pushes to `main`.
 
 To build the same static site locally, run `npm ci` and `npm run build:example`. The site, including both workers and the DuckDB Wasm module, is written to `example/dist/`.
+
+## Development checks
+
+Use Node.js 24 and run `npm ci` to install dependencies and Git hooks. `npm run format` applies Oxfmt; `npm run format:check` and `npm run lint` check formatting and lint without modifying files. Before each commit, Husky runs lint-staged to apply Oxlint fixes and format staged files, then runs `npm test` to compile the library and run the tests.
 
 ## Use with an existing map and DuckDB-Wasm connection
 
@@ -39,10 +43,13 @@ await connection.query(`
 addProtocol('duckdb', createDuckDBProtocol(connection));
 
 // After the map style loads:
-map.addSource('city-tiles', {type: 'vector', tiles: [duckdbTiles('visible_cities')]});
+map.addSource('city-tiles', { type: 'vector', tiles: [duckdbTiles('visible_cities')] });
 map.addLayer({
-  id: 'city-dots', type: 'circle', source: 'city-tiles', 'source-layer': 'visible_cities',
-  paint: {'circle-radius': 6, 'circle-color': '#125e86'},
+  id: 'city-dots',
+  type: 'circle',
+  source: 'city-tiles',
+  'source-layer': 'visible_cities',
+  paint: { 'circle-radius': 6, 'circle-color': '#125e86' },
 });
 ```
 
@@ -75,7 +82,16 @@ On older MapLibre versions without `refreshTiles`, call the vector source's `set
 For aliases, a specific geometry column, or a restricted set of tables and properties, pass a layer map instead. Only listed layers will resolve:
 
 ```ts
-addProtocol('duckdb', createDuckDBProtocol(connection, {
-  cities: {schema: 'public', table: 'city_points', geometry: 'geom', crs: 'EPSG:3857', properties: ['name']},
-}));
+addProtocol(
+  'duckdb',
+  createDuckDBProtocol(connection, {
+    cities: {
+      schema: 'public',
+      table: 'city_points',
+      geometry: 'geom',
+      crs: 'EPSG:3857',
+      properties: ['name'],
+    },
+  }),
+);
 ```

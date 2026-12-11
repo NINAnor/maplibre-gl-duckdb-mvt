@@ -7,7 +7,8 @@ export function validateLayerName(layer: string): void {
 /** Build the MapLibre XYZ template for a DuckDB layer. */
 export function duckdbTiles(layer: string): string {
   // Old JavaScript callers must not silently get an unfiltered layer.
-  if (arguments.length > 1) throw new Error('duckdbTiles accepts only a layer name; apply filters in DuckDB');
+  if (arguments.length > 1)
+    throw new Error('duckdbTiles accepts only a layer name; apply filters in DuckDB');
   validateLayerName(layer);
   return `duckdb://${layer}/{z}/{x}/{y}.mvt`;
 }
@@ -21,5 +22,5 @@ export function parseTileRequest(url: string) {
   const y = Number(row);
   if (z > 30 || x >= 2 ** z || y >= 2 ** z) throw new Error('Tile outside XYZ range');
 
-  return {layer: layer!, z, x, y};
+  return { layer: layer!, z, x, y };
 }

@@ -17,20 +17,25 @@ export interface DuckDBLayer {
 }
 
 // null uses the CRS carried by DuckDB's GEOMETRY type.
-type ResolvedLayer = Omit<DuckDBLayer, 'crs'> & {crs: string | null};
+type ResolvedLayer = Omit<DuckDBLayer, 'crs'> & { crs: string | null };
 
 // These are the scalar column types accepted by DuckDB's ST_AsMVT aggregate.
 const propertyTypes = new Set(['VARCHAR', 'FLOAT', 'DOUBLE', 'INTEGER', 'BIGINT', 'BOOLEAN']);
 
-async function discoverLayer(connection: AsyncDuckDBConnection, table: string): Promise<ResolvedLayer> {
+async function discoverLayer(
+  connection: AsyncDuckDBConnection,
+  table: string,
+): Promise<ResolvedLayer> {
   const columns = await connection.query(`DESCRIBE SELECT * FROM ${identifier(table)}`);
   const properties: string[] = [];
   let geometry: string | undefined;
   let crs: ResolvedLayer['crs'] = 'EPSG:4326';
-  for (const {column_name: name, column_type: type} of columns) {
+  for (const { column_name: name, column_type: type } of columns) {
     if (type === 'GEOMETRY' || type.startsWith('GEOMETRY(')) {
       if (geometry !== undefined) {
-        throw new Error(`Layer ${table} has multiple GEOMETRY columns; select one in a view or layer map`);
+        throw new Error(
+          `Layer ${table} has multiple GEOMETRY columns; select one in a view or layer map`,
+        );
       }
       geometry = name;
       if (type === "GEOMETRY('EPSG:3857')") crs = 'EPSG:3857';
@@ -40,7 +45,7 @@ async function discoverLayer(connection: AsyncDuckDBConnection, table: string): 
     }
   }
   if (geometry === undefined) throw new Error(`Layer ${table} has no GEOMETRY column`);
-  return {table, geometry, crs, properties};
+  return { table, geometry, crs, properties };
 }
 
 function identifier(name: string): string {
@@ -56,18 +61,22 @@ const extent = 4096;
 const buffer = 64;
 
 function tileQuery(layer: ResolvedLayer, request: ReturnType<typeof parseTileRequest>): string {
-  const {z, x, y} = request;
+  const { z, x, y } = request;
   const properties = layer.properties ?? [];
-  const relation = layer.schema === undefined ? identifier(layer.table)
-    : `${identifier(layer.schema)}.${identifier(layer.table)}`;
+  const relation =
+    layer.schema === undefined
+      ? identifier(layer.table)
+      : `${identifier(layer.schema)}.${identifier(layer.table)}`;
   const geometry = `src.${identifier(layer.geometry)}`;
   const transformCRS = layer.crs === null ? "'EPSG:3857'" : `${literal(layer.crs)}, 'EPSG:3857'`;
-  const projected = layer.crs === 'EPSG:3857' ? geometry
-    : `ST_Transform(${geometry}, ${transformCRS}, always_xy := true)`;
+  const projected =
+    layer.crs === 'EPSG:3857'
+      ? geometry
+      : `ST_Transform(${geometry}, ${transformCRS}, always_xy := true)`;
 
   const fields = [
     `${literal(layer.geometry)}: ST_AsMVTGeom(${projected}, ST_Extent(b.tile), ${extent}, ${buffer}, true)`,
-    ...properties.map(name => `${literal(name)}: src.${identifier(name)}`),
+    ...properties.map((name) => `${literal(name)}: src.${identifier(name)}`),
   ];
 
   // Match the clip buffer when selecting candidates so symbols near an edge
@@ -93,7 +102,7 @@ export function createDuckDBProtocol(
 
   // One worker connection: skip stale queued tiles before they enter DuckDB.
   let pending = Promise.resolve();
-  return ({url}, {signal}) => {
+  return ({ url }, { signal }) => {
     const run = pending.then(async () => {
       signal.throwIfAborted();
       const request = parseTileRequest(url);
@@ -108,9 +117,12 @@ export function createDuckDBProtocol(
       signal.throwIfAborted();
       const bytes = result.getChild('tile')!.get(0) as Uint8Array | null;
       // Arrow values can be subviews; MapLibre transfers the returned buffer.
-      return {data: bytes ? new Uint8Array(bytes).buffer : new ArrayBuffer(0)};
+      return { data: bytes ? new Uint8Array(bytes).buffer : new ArrayBuffer(0) };
     });
-    pending = run.then(() => {}, () => {});
+    pending = run.then(
+      () => {},
+      () => {},
+    );
     return run;
   };
 }

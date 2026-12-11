@@ -31,7 +31,9 @@ async function main() {
   addProtocol('duckdb', createDuckDBProtocol(connection));
   setWorkerUrl(mapWorkerUrl);
   const map = new Map({
-    container: 'map', center: [7, 45.4], zoom: 4,
+    container: 'map',
+    center: [7, 45.4],
+    zoom: 4,
     style: {
       version: 8,
       sources: {
@@ -40,22 +42,35 @@ async function main() {
           tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
           tileSize: 256,
           maxzoom: 19,
-          attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+          attribution:
+            '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
         },
-        cities: {type: 'vector', tiles: [duckdbTiles('cities')]},
+        cities: { type: 'vector', tiles: [duckdbTiles('cities')] },
       },
       layers: [
-        {id: 'background', type: 'background', paint: {'background-color': '#ecf3f5'}},
-        {id: 'basemap', type: 'raster', source: 'osm'},
-        {id: 'dots', type: 'circle', source: 'cities', 'source-layer': 'cities',
-          paint: {'circle-radius': 8, 'circle-color': '#125e86', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2}},
+        { id: 'background', type: 'background', paint: { 'background-color': '#ecf3f5' } },
+        { id: 'basemap', type: 'raster', source: 'osm' },
+        {
+          id: 'dots',
+          type: 'circle',
+          source: 'cities',
+          'source-layer': 'cities',
+          paint: {
+            'circle-radius': 8,
+            'circle-color': '#125e86',
+            'circle-stroke-color': '#fff',
+            'circle-stroke-width': 2,
+          },
+        },
       ],
     },
   });
   map.once('load', () => enableGeoParquetLoader(map, connection));
-  map.on('error', event => { status.value = event.error.message; });
+  map.on('error', (event) => {
+    status.value = event.error.message;
+  });
   map.on('idle', () => {
-    const names = map.queryRenderedFeatures({layers: ['dots']}).map(f => f.properties.name);
+    const names = map.queryRenderedFeatures({ layers: ['dots'] }).map((f) => f.properties.name);
     status.value = [...new Set(names)].sort().join(', ') || 'No cities in view';
     country.disabled = false;
   });
@@ -69,4 +84,6 @@ async function main() {
   };
 }
 
-main().catch(error => { status.value = String(error); });
+main().catch((error) => {
+  status.value = String(error);
+});

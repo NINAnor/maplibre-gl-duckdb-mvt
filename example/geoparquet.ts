@@ -30,11 +30,15 @@ async function importFile(connection: AsyncDuckDBConnection, url: URL): Promise<
       `);
       const json = metadata.getChild('json')?.get(0);
       if (!json) throw new Error('File has no GeoParquet metadata.');
-      const {primary_column, columns} = JSON.parse(json);
-      if (typeof primary_column !== 'string' || !columns || !Object.hasOwn(columns, primary_column)) {
+      const { primary_column, columns } = JSON.parse(json);
+      if (
+        typeof primary_column !== 'string' ||
+        !columns ||
+        !Object.hasOwn(columns, primary_column)
+      ) {
         throw new Error('Missing GeoParquet primary geometry column.');
       }
-      const {crs, encoding} = columns[primary_column];
+      const { crs, encoding } = columns[primary_column];
       if (crs === null) throw new Error('File declares an unknown CRS.');
       // GeoParquet defaults to longitude/latitude when the CRS is omitted.
       let sourceCRS = 'OGC:CRS84';
@@ -60,7 +64,7 @@ async function importFile(connection: AsyncDuckDBConnection, url: URL): Promise<
         SELECT ST_XMin(box) AS west, ST_YMin(box) AS south, ST_XMax(box) AS east, ST_YMax(box) AS north
         FROM (SELECT ST_Transform(ST_Extent_Agg(${geom}), 'EPSG:3857', 'OGC:CRS84', always_xy := true) AS box FROM imported)
       `);
-      const {west, south, east, north} = extent.get(0)!;
+      const { west, south, east, north } = extent.get(0)!;
       const bounds: Bounds = [west, south, east, north];
       if (!bounds.every(Number.isFinite)) throw new Error('File has no mappable extent.');
       await writer.query('COMMIT');
@@ -79,7 +83,7 @@ export function enableGeoParquetLoader(map: MapLibreMap, connection: AsyncDuckDB
   const button = document.querySelector<HTMLButtonElement>('#load-file')!;
   const status = document.querySelector<HTMLOutputElement>('#file-status')!;
   button.disabled = false;
-  form.onsubmit = async event => {
+  form.onsubmit = async (event) => {
     event.preventDefault();
     if (button.disabled) return;
     button.disabled = true;
@@ -91,16 +95,40 @@ export function enableGeoParquetLoader(map: MapLibreMap, connection: AsyncDuckDB
       if (map.getSource('imported')) {
         map.refreshTiles('imported');
       } else {
-        map.addSource('imported', {type: 'vector', tiles: [duckdbTiles('imported')]});
-        const source = {source: 'imported', 'source-layer': 'imported'};
-        map.addLayer({id: 'import-fill', type: 'fill', ...source, filter: ['==', '$type', 'Polygon'],
-          paint: {'fill-color': '#c05a19', 'fill-opacity': 0.4}}, 'dots');
-        map.addLayer({id: 'import-line', type: 'line', ...source, filter: ['==', '$type', 'LineString'],
-          paint: {'line-color': '#ab4710', 'line-width': 3}}, 'dots');
-        map.addLayer({id: 'import-point', type: 'circle', ...source, filter: ['==', '$type', 'Point'],
-          paint: {'circle-color': '#c05a19', 'circle-radius': 5}}, 'dots');
+        map.addSource('imported', { type: 'vector', tiles: [duckdbTiles('imported')] });
+        const source = { source: 'imported', 'source-layer': 'imported' };
+        map.addLayer(
+          {
+            id: 'import-fill',
+            type: 'fill',
+            ...source,
+            filter: ['==', '$type', 'Polygon'],
+            paint: { 'fill-color': '#c05a19', 'fill-opacity': 0.4 },
+          },
+          'dots',
+        );
+        map.addLayer(
+          {
+            id: 'import-line',
+            type: 'line',
+            ...source,
+            filter: ['==', '$type', 'LineString'],
+            paint: { 'line-color': '#ab4710', 'line-width': 3 },
+          },
+          'dots',
+        );
+        map.addLayer(
+          {
+            id: 'import-point',
+            type: 'circle',
+            ...source,
+            filter: ['==', '$type', 'Point'],
+            paint: { 'circle-color': '#c05a19', 'circle-radius': 5 },
+          },
+          'dots',
+        );
       }
-      map.fitBounds(bounds, {padding: 40, maxZoom: 14, duration: 0});
+      map.fitBounds(bounds, { padding: 40, maxZoom: 14, duration: 0 });
       status.value = 'GeoParquet loaded.';
     } catch (error) {
       status.value = `Could not load GeoParquet: ${error instanceof Error ? error.message : error}`;

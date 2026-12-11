@@ -11,13 +11,19 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "build:example": "vite build example --base ./",
     "demo": "vite --open /example/",
+    "format": "oxfmt --write",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --deny-warnings",
     "test": "npm run build && node --test test/*.test.mjs",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "prepare": "husky"
   },
   "peerDependencies": {
     "@duckdb/duckdb-wasm": ">=1.33.1-dev57.0 <2",
@@ -25,7 +31,11 @@
   },
   "devDependencies": {
     "@duckdb/duckdb-wasm": "1.33.1-dev57.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "maplibre-gl": "^6.22.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "typescript": "~5.9.3",
     "vite": "^7.3.8"
   }
