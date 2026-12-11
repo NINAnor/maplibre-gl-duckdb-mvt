@@ -11,6 +11,8 @@ npm run demo
 
 The [example](example/main.ts) loads three city points. Switching the country updates a DuckDB view's input and refreshes the map. The first run downloads the spatial extension; the example serves the DuckDB worker and Wasm module locally. Run `npm test` for the build and protocol tests, or `npm run build` for ESM and TypeScript declarations in `dist/`.
 
+To overlay your own data, paste a direct HTTP(S) GeoParquet URL and click **Load on map**, or try the prefilled sample. The file host must allow browser downloads (CORS). The example downloads the whole file into browser memory, reads its primary geometry and CRS, and fits the map to the data. Loading another file replaces the imported layer; the country selector only affects the demo cities.
+
 ## Use with an existing map and DuckDB-Wasm connection
 
 ```ts

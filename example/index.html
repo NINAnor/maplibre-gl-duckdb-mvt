@@ -7,8 +7,11 @@
     <style>
       body { margin: 0; font: 16px system-ui, sans-serif; }
       #map { position: absolute; inset: 0; }
-      aside { position: absolute; top: 1rem; left: 1rem; background: white; padding: 1rem; }
+      aside { position: absolute; top: 1rem; left: 1rem; max-width: min(22rem, calc(100vw - 4rem)); background: white; padding: 1rem; }
       output { display: block; margin-top: .5rem; }
+      form { margin-top: 1rem; }
+      #file-url { width: 100%; box-sizing: border-box; margin: .25rem 0; }
+      #file-status { overflow-wrap: anywhere; }
     </style>
   </head>
   <body>
@@ -18,6 +21,12 @@
         <option value="">All</option><option>France</option><option>Italy</option>
       </select></label>
       <output id="status">Loading DuckDB spatial…</output>
+      <form id="file-form">
+        <label for="file-url">Remote GeoParquet URL</label>
+        <input id="file-url" type="url" required value="https://raw.githubusercontent.com/opengeospatial/geoparquet/main/examples/example.parquet" />
+        <button id="load-file" disabled>Load on map</button>
+        <output id="file-status" aria-live="polite"></output>
+      </form>
     </aside>
     <script type="module" src="./main.ts"></script>
   </body>
